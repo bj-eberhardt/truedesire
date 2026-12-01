@@ -1,0 +1,11 @@
+FROM node:24-bookworm
+
+WORKDIR /app
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
+COPY package.json package-lock.json ./
+RUN HUSKY=0 npm ci --no-audit \
+    && ./node_modules/.bin/playwright install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY tsconfig.json tsconfig.app.json tsconfig.node.json ./
