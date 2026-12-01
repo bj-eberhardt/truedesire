@@ -10,7 +10,7 @@ export function signableMessage(opts: {
   timestamp: string;
   nonce: string;
   bodyHashB64: string;
-}): Uint8Array {
+}): Uint8Array<ArrayBuffer> {
   const text =
     `${opts.method.toUpperCase()}\n` +
     `${opts.pathWithQuery}\n` +

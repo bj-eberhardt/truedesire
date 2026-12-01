@@ -87,6 +87,14 @@ async function createCurrentWeeklySet(pairId: string, userId: string) {
   return weekly;
 }
 
+async function setQuestionCreationOrder(questionIds: string[]) {
+  // Questions created in the same millisecond are ordered by ID.
+  const firstCreatedAt = Date.now() - questionIds.length;
+  for (const [index, id] of questionIds.entries()) {
+    await query("update questions set created_at = $2 where id = $1", [id, firstCreatedAt + index]);
+  }
+}
+
 async function insertSystemQuestionForWeek(
   pairId: string,
   weekStart: number,
@@ -575,6 +583,7 @@ test("weekly question set includes at most two open manual questions", async () 
   expect(first.ok && second.ok && third.ok).toBe(true);
   if (!first.ok || !second.ok || !third.ok) throw new Error("question create failed");
 
+  await setQuestionCreationOrder([first.value.id, second.value.id, third.value.id]);
   const weekly = await readWeeklySystemQuestions(pair.id, alice.userId, Date.UTC(2026, 6, 20, 12));
   expect(weekly.ok).toBe(true);
   if (!weekly.ok) throw new Error("weekly read failed");
@@ -622,6 +631,7 @@ test("answer writes are limited to questions allowed in the current week", async
   expect(first.ok && second.ok && third.ok).toBe(true);
   if (!first.ok || !second.ok || !third.ok) throw new Error("question create failed");
 
+  await setQuestionCreationOrder([first.value.id, second.value.id, third.value.id]);
   await createCurrentWeeklySet(pair.id, alice.userId);
 
   const allowed = await createAnswerForQuestion(first.value.id, bob.userId, blob);
