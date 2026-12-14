@@ -1,20 +1,13 @@
 import { assertStaticDirReady, createApp } from "./app.js";
-import { PORT, STATIC_DIR } from "./config.js";
+import { PORT } from "./config.js";
 import { initializeDatabase } from "./db/migrations.js";
-import { ACTIVE_LOG_LEVEL, REQUEST_LOGS, log } from "./logger.js";
+import { log } from "./logger.js";
 
 async function start() {
   assertStaticDirReady();
   await initializeDatabase();
 
-  createApp().listen(PORT, () =>
-    log("info", "server listening", {
-      url: `http://localhost:${PORT}`,
-      logLevel: ACTIVE_LOG_LEVEL,
-      requestLogs: REQUEST_LOGS,
-      staticDir: STATIC_DIR || undefined
-    })
-  );
+  createApp().listen(PORT, () => log("info", "server listening"));
 }
 
 start().catch((err) => {
